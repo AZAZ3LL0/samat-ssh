@@ -65,10 +65,17 @@ struct ServerScreen: View {
 
     @ViewBuilder private func content(_ context: ServerContext) -> some View {
         if let error = context.error {
-            VStack {
-                ErrorBanner(error: error) { Task { await context.connect() } }
-                    .padding(DS.Spacing.l)
-                Spacer()
+            switch error {
+            case .incompatibleAgent:
+                versionScreen("Update the agent", icon: "server.rack", error: error, context: context)
+            case .incompatibleClient:
+                versionScreen("Update the app", icon: "iphone", error: error, context: context)
+            default:
+                VStack {
+                    ErrorBanner(error: error) { Task { await context.connect() } }
+                        .padding(DS.Spacing.l)
+                    Spacer()
+                }
             }
         } else if let info = context.info {
             TabView {
@@ -81,5 +88,18 @@ struct ServerScreen: View {
         } else {
             ProgressView()
         }
+    }
+
+    private func versionScreen(
+        _ title: LocalizedStringKey, icon: String, error: AgentError, context: ServerContext
+    ) -> some View {
+        ContentUnavailableView {
+            Label(title, systemImage: icon)
+        } description: {
+            Text(ErrorBanner.message(for: error))
+        } actions: {
+            Button("Check again") { Task { await context.connect() } }
+        }
+        .accessibilityIdentifier("server.version")
     }
 }

@@ -44,7 +44,22 @@ import SwiftData
     }
 
     func makeContext(for entry: ServerEntry) -> ServerContext {
-        ServerContext(serverId: entry.id, client: makeClient(for: entry))
+        let client: any AgentClient
+        switch launchedInDemo ? UserDefaults.standard.string(forKey: "PulseDemoCompatibility") : nil {
+        case "agent":
+            client = FakeAgentClient(
+                mode: .failing(
+                    .incompatibleAgent(
+                        agent: 1, required: AgentCompatibility.clientApiVersion)))
+        case "app":
+            client = FakeAgentClient(
+                mode: .failing(
+                    .incompatibleClient(
+                        min: AgentCompatibility.clientApiVersion + 1)))
+        default:
+            client = makeClient(for: entry)
+        }
+        return ServerContext(serverId: entry.id, client: client)
     }
 
     func makeClient(for entry: ServerEntry) -> any AgentClient {
