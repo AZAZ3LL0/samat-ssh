@@ -85,15 +85,18 @@ public struct ServerFacts: Equatable, Sendable {
     private var elevation = Elevation.root
     private let logger = Logger(subsystem: "dev.azaz3ll0.pulse", category: "servers")
 
+    static var bundledScript: String? {
+        Bundle.module.url(forResource: "install", withExtension: "sh")
+            .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+    }
+
     public convenience init(
         connector: any SSHConnector, pairing: any AgentPairing, secrets: any SecretStore, context: ModelContext,
         deviceName: String
     ) {
-        let script = Bundle.module.url(forResource: "install", withExtension: "sh")
-            .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
         self.init(
             connector: connector, pairing: pairing, secrets: secrets, context: context, deviceName: deviceName,
-            installScript: script)
+            installScript: Self.bundledScript)
     }
 
     init(

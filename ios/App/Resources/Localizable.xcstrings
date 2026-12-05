@@ -1,6 +1,46 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Could not read the saved SSH settings." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось прочитать сохранённые настройки SSH."
+          }
+        }
+      }
+    },
+    "No saved SSH identity. Update the agent on the server." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные для входа по SSH не сохранены. Обновите агент на сервере."
+          }
+        }
+      }
+    },
+    "The agent on %@ will restart." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Агент на %@ будет перезапущен."
+          }
+        }
+      }
+    },
+    "Update over SSH" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновить по SSH"
+          }
+        }
+      }
+    },
     "Check again" : {
       "localizations" : {
         "ru" : {

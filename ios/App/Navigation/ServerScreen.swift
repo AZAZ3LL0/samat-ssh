@@ -1,5 +1,6 @@
 import AgentKit
 import DesignSystem
+import ServerList
 import SwiftUI
 
 /// A server with its tabs from `ServerTabRegistry`, shown once the agent has answered `info`.
@@ -11,6 +12,9 @@ struct ServerScreen: View {
     @Environment(AppEnvironment.self) private var environment
     /// Built once per server in `task`, not in `body`: a live client owns a URLSession.
     @State private var context: ServerContext?
+
+    @State private var confirmUpdate = false
+    @State private var updateFailure: String?
 
     var body: some View {
         Group {
@@ -31,7 +35,30 @@ struct ServerScreen: View {
                 }
             }
         }
+        .sheet(isPresented: $confirmUpdate) {
+            if let context {
+                ConfirmActionSheet(
+                    title: String(localized: "Update over SSH"),
+                    message: String(localized: "The agent on \(entry.name) will restart."),
+                    destructive: true, requiresBiometrics: true
+                ) {
+                    do {
+                        try await SSHAgentUpdate.perform(
+                            serverId: context.serverId, connector: environment.sshConnector,
+                            secrets: environment.secrets, context: environment.container.mainContext)
+                        await context.connect()
+                    } catch is SSHAgentUpdate.MissingSSHIdentity {
+                        updateFailure = String(localized: "No saved SSH identity. Update the agent on the server.")
+                    } catch let error as SSHInstallError {
+                        updateFailure = SSHInstallView.message(error)
+                    } catch {
+                        updateFailure = String(localized: "Could not read the saved SSH settings.")
+                    }
+                }
+            }
+        }
         .task(id: entry.id) {
+            updateFailure = nil
             let context = environment.makeContext(for: entry)
             self.context = context
             await context.connect()
@@ -98,6 +125,13 @@ struct ServerScreen: View {
         } description: {
             Text(ErrorBanner.message(for: error))
         } actions: {
+            if case .incompatibleAgent = error {
+                Button("Update over SSH") {
+                    updateFailure = nil
+                    confirmUpdate = true
+                }
+                if let updateFailure { Text(updateFailure) }
+            }
             Button("Check again") { Task { await context.connect() } }
         }
         .accessibilityIdentifier("server.version")
