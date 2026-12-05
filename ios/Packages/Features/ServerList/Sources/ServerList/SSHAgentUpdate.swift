@@ -12,7 +12,7 @@ import SwiftData
         guard let record = try context.fetch(query).first,
             let host = record.sshHost, let port = record.sshPort, let user = record.sshUser,
             let seed = try secrets.read(.sshKey(serverId)), let pin = try secrets.read(.sshHostKey(serverId)),
-            let hostKey = SSHPublicKey(openSSH: String(decoding: pin, as: UTF8.self))
+            let line = String(data: pin, encoding: .utf8), let hostKey = SSHPublicKey(openSSH: line)
         else { throw MissingSSHIdentity() }
         let credentials = SSHCredentials(
             host: host, port: port, user: user, key: try SSHKeyPair(rawRepresentation: seed), hostKey: hostKey)
