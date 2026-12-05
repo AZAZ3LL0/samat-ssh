@@ -52,4 +52,27 @@ import XCTest
         waitForExpectations(timeout: 10)
         XCTAssertTrue(app.buttons["Demo server"].exists)
     }
+
+    func testOlderAgentShowsUpdateScreen() {
+        assertVersionScreen(demoMode: "agent", title: "Update the agent")
+    }
+
+    func testOlderAppShowsUpdateScreen() {
+        assertVersionScreen(demoMode: "app", title: "Update the app")
+    }
+
+    private func assertVersionScreen(demoMode: String, title: String) {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-PulseDemo", "YES", "-PulseDemoCompatibility", demoMode,
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+        ]
+        app.launch()
+        let server = app.buttons["Demo server"]
+        XCTAssertTrue(server.waitForExistence(timeout: 10))
+        server.tap()
+        XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Check again"].exists)
+        XCTAssertFalse(app.tabBars.firstMatch.exists)
+    }
 }
