@@ -34,6 +34,19 @@ import XCTest
         XCTAssertTrue(app.staticTexts["host_metrics"].exists)
     }
 
+    func testDevicesMarksThisPhoneAndOffersRevocationForTheTablet() {
+        let app = launchDemo()
+        app.buttons["Demo server"].tap()
+        app.tabBars.buttons["Info"].tap()
+        app.buttons["Devices"].tap()
+        XCTAssertTrue(app.staticTexts["device.current"].waitForExistence(timeout: 5))
+        let tablet = app.buttons["device.revoke.tablet"]
+        tablet.tap()
+        XCTAssertTrue(app.buttons["Revoke access"].waitForExistence(timeout: 5))
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(tablet.exists)
+    }
+
     func testDebugMenuOpensDesignSystemShowcase() {
         let app = launchDemo()
         let debug = app.buttons["Debug"]

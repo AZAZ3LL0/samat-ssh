@@ -103,6 +103,9 @@ final class SwitchableClient: AgentClient, @unchecked Sendable {  // guarded by 
         try await healthy.pair(code: code, deviceName: deviceName)
     }
 
+    func devices() async throws(AgentError) -> [DeviceToken] { throw .unreachable }
+    func revokeDevice(id: String, idempotencyKey: UUID) async throws(AgentError) { throw .unreachable }
+
     func revokeOwnToken(idempotencyKey: UUID) async throws(AgentError) {
         lock.withLock { _revokeKeys.append(idempotencyKey) }
         if let failure { throw failure }
