@@ -182,7 +182,7 @@ public struct SSHInstallView: View {
         }
     }
 
-    static func message(_ error: SSHInstallError) -> String {
+    public static func message(_ error: SSHInstallError) -> String {
         switch error {
         case .ssh(let error): message(error)
         case .unsupportedArchitecture(let machine):

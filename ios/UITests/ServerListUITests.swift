@@ -73,6 +73,7 @@ import XCTest
         server.tap()
         XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["Check again"].exists)
+        XCTAssertEqual(app.buttons["Update over SSH"].exists, demoMode == "agent")
         XCTAssertFalse(app.tabBars.firstMatch.exists)
     }
 }
