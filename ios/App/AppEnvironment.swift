@@ -62,9 +62,16 @@ import SwiftData
         return ServerContext(serverId: entry.id, client: client)
     }
 
+    private var demoClients: [UUID: FakeAgentClient] = [:]
+
     func makeClient(for entry: ServerEntry) -> any AgentClient {
         // Servers added in a forced demo were paired with the fake agent; they stay on it.
-        guard let endpoint = entry.endpoint, !launchedInDemo else { return FakeAgentClient() }
+        guard let endpoint = entry.endpoint, !launchedInDemo else {
+            if let client = demoClients[entry.id] { return client }
+            let client = FakeAgentClient()
+            demoClients[entry.id] = client
+            return client
+        }
         let pin = (try? secrets.read(.spki(entry.id))).flatMap { String(data: $0, encoding: .utf8) }
         let token = (try? secrets.read(.token(entry.id))).flatMap { String(data: $0, encoding: .utf8) }
         // Pairing stores the pin before the record exists; an empty pin matches no certificate,

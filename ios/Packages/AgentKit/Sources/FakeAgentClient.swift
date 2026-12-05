@@ -22,6 +22,7 @@ public struct FakeAgentClient: AgentClient {
     /// The only code the fake accepts; any other fails like an unknown, expired or used code.
     public static let pairingCode = "DEMO2345"
 
+    private let deviceStore = DemoDevices()
     private let mode: Mode
     private let interval: Duration
 
@@ -47,6 +48,16 @@ public struct FakeAgentClient: AgentClient {
             }
             return try Self.load("pair_response/demo.json")
         }
+    }
+
+    public func devices() async throws(AgentError) -> [DeviceToken] {
+        try await respond { () throws(AgentError) in () }
+        return await deviceStore.list()
+    }
+
+    public func revokeDevice(id: String, idempotencyKey: UUID) async throws(AgentError) {
+        try await respond { () throws(AgentError) in () }
+        try await deviceStore.revoke(id)
     }
 
     public func revokeOwnToken(idempotencyKey: UUID) async throws(AgentError) {
@@ -113,5 +124,19 @@ public struct FakeAgentClient: AgentClient {
         } catch {
             throw .decoding
         }
+    }
+}
+
+private actor DemoDevices {
+    private let current = DeviceToken(id: "phone", deviceName: "iPhone", createdAt: .now, current: true)
+    private let other = DeviceToken(id: "tablet", deviceName: "iPad", createdAt: .now, current: false)
+    private var revoked = false
+
+    func list() -> [DeviceToken] { revoked ? [current] : [current, other] }
+
+    func revoke(_ id: String) throws(AgentError) {
+        guard id != current.id else { throw .server(.forbidden, requestId: "demo") }
+        guard id == other.id else { throw .server(.notFound, requestId: "demo") }
+        revoked = true
     }
 }

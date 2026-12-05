@@ -75,6 +75,35 @@ public final class LiveAgentClient: AgentClient {
         }
     }
 
+    public func devices() async throws(AgentError) -> [DeviceToken] {
+        var devices: [DeviceToken] = []
+        var cursor: String?
+        var visited = Set<String>()
+        repeat {
+            let query = Operations.ListTokens.Input.Query(cursor: cursor)
+            switch try await call({ try await self.client.listTokens(query: query) }) {
+            case .ok(let response):
+                let page = try decodeBody { try response.body.json }
+                devices.append(contentsOf: page.items)
+                cursor = page.nextCursor
+                if let cursor, !visited.insert(cursor).inserted { throw .decoding }
+            case .default(let status, let response):
+                throw AgentError(status: status, body: try? response.body.json)
+            }
+        } while cursor != nil
+        return devices
+    }
+
+    public func revokeDevice(id: String, idempotencyKey: UUID) async throws(AgentError) {
+        guard id != "self" else { throw .decoding }
+        let headers = Operations.RevokeToken.Input.Headers(idempotencyKey: idempotencyKey.uuidString.lowercased())
+        switch try await call({ try await self.client.revokeToken(path: .init(id: id), headers: headers) }) {
+        case .noContent: return
+        case .default(let status, let response):
+            throw AgentError(status: status, body: try? response.body.json)
+        }
+    }
+
     public func revokeOwnToken(idempotencyKey: UUID) async throws(AgentError) {
         let headers = Operations.RevokeOwnToken.Input.Headers(idempotencyKey: idempotencyKey.uuidString.lowercased())
         try Self.revokeOutcome(try await call({ try await self.client.revokeOwnToken(headers: headers) }))

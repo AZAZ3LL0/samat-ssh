@@ -1,6 +1,8 @@
 import AgentAPI
 import Foundation
 
+public typealias DeviceToken = Components.Schemas.DeviceToken
+
 /// The app's only way to talk to an agent. Features depend on this protocol,
 /// `LiveAgentClient` and `FakeAgentClient` implement it.
 public protocol AgentClient: Sendable {
@@ -8,6 +10,8 @@ public protocol AgentClient: Sendable {
     func hostMetrics() async throws(AgentError) -> HostMetrics
     /// Exchanges a one-time pairing code for a device token, `POST /v1/pair`.
     func pair(code: String, deviceName: String) async throws(AgentError) -> PairResponse
+    func devices() async throws(AgentError) -> [DeviceToken]
+    func revokeDevice(id: String, idempotencyKey: UUID) async throws(AgentError)
     /// Revokes this device's token, `DELETE /v1/tokens/self`. Pass one key per user intent and
     /// reuse it on retries. A retry after success meets the revoked token; that counts as done.
     func revokeOwnToken(idempotencyKey: UUID) async throws(AgentError)
