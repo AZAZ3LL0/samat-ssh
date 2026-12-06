@@ -1,6 +1,18 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Uptime" : { "localizations" : { "ru" : { "stringUnit" : { "state" : "translated", "value" : "Время работы" } } } },
+    "Load average (1 / 5 / 15 min)" : { "localizations" : { "ru" : { "stringUnit" : { "state" : "translated", "value" : "Средняя нагрузка (1 / 5 / 15 мин)" } } } },
+    "Swap" : { "localizations" : { "ru" : { "stringUnit" : { "state" : "translated", "value" : "Подкачка" } } } },
+    "Disks" : { "localizations" : { "ru" : { "stringUnit" : { "state" : "translated", "value" : "Диски" } } } },
+    "Network" : { "localizations" : { "ru" : { "stringUnit" : { "state" : "translated", "value" : "Сеть" } } } },
+    "No local disks" : { "localizations" : { "ru" : { "stringUnit" : { "state" : "translated", "value" : "Нет локальных дисков" } } } },
+    "No interfaces" : { "localizations" : { "ru" : { "stringUnit" : { "state" : "translated", "value" : "Нет интерфейсов" } } } },
+    "Used" : { "localizations" : { "ru" : { "stringUnit" : { "state" : "translated", "value" : "Занято" } } } },
+    "Read" : { "localizations" : { "ru" : { "stringUnit" : { "state" : "translated", "value" : "Чтение" } } } },
+    "Write" : { "localizations" : { "ru" : { "stringUnit" : { "state" : "translated", "value" : "Запись" } } } },
+    "Received" : { "localizations" : { "ru" : { "stringUnit" : { "state" : "translated", "value" : "Приём" } } } },
+    "Sent" : { "localizations" : { "ru" : { "stringUnit" : { "state" : "translated", "value" : "Передача" } } } },
     "%@ of %@" : {
       "comment" : "Memory used of total, e.g. 5.1 GB of 8 GB",
       "localizations" : {
