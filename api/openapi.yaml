@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Pulse Agent API
   # Core version. Bump by 1 on every change to this file; append-only within /v1.
-  version: "3"
+  version: "4"
   description: REST and WebSocket contract between the Pulse iOS app and pulse-agent.
 servers:
   - url: https://{host}:{port}
@@ -429,3 +429,48 @@ components:
             cachedBytes:
               type: [integer, "null"]
               format: int64
+        swap:
+          x-go-type-name: HostSwap
+          type: [object, "null"]
+          required: [totalBytes, usedBytes]
+          properties:
+            totalBytes: { type: integer, format: int64, minimum: 0 }
+            usedBytes: { type: integer, format: int64, minimum: 0 }
+          description: A host with swap disabled reports zero for both fields.
+        load:
+          x-go-type-name: HostLoad
+          type: [object, "null"]
+          required: [m1, m5, m15]
+          properties:
+            m1: { type: number, format: double, minimum: 0 }
+            m5: { type: number, format: double, minimum: 0 }
+            m15: { type: number, format: double, minimum: 0 }
+        disks:
+          type: [array, "null"]
+          description: One entry per mounted local filesystem. Rates refer to its backing block device when identifiable. Mounts sharing a device can report the same rates.
+          items:
+            x-go-type-name: HostDisk
+            type: object
+            required: [mountPoint, device, totalBytes, usedBytes, readBps, writeBps]
+            properties:
+              mountPoint: { type: string }
+              device: { type: [string, "null"] }
+              totalBytes: { type: [integer, "null"], format: int64, minimum: 0 }
+              usedBytes: { type: [integer, "null"], format: int64, minimum: 0 }
+              readBps: { type: [number, "null"], format: double, minimum: 0 }
+              writeBps: { type: [number, "null"], format: double, minimum: 0 }
+        network:
+          type: [array, "null"]
+          description: One entry per interface. Rates are null until two valid counter samples are available.
+          items:
+            x-go-type-name: HostInterface
+            type: object
+            required: [name, rxBps, txBps]
+            properties:
+              name: { type: string }
+              rxBps: { type: [number, "null"], format: double, minimum: 0 }
+              txBps: { type: [number, "null"], format: double, minimum: 0 }
+        uptimeSeconds:
+          type: [integer, "null"]
+          format: int64
+          minimum: 0
