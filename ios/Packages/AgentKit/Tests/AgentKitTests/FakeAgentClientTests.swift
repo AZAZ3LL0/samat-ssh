@@ -12,6 +12,11 @@ import Testing
 
         let metrics = try await client.hostMetrics()
         #expect((0...1).contains(metrics.cpu.usageRatio))
+        #expect(metrics.swap?.totalBytes == 1_073_741_824)
+        #expect(metrics.load?.m5 == 0.5)
+        #expect(metrics.disks?.first?.mountPoint == "/")
+        #expect(metrics.network?.first?.name == "eth0")
+        #expect(metrics.uptimeSeconds == 86_400)
         #expect(metrics.memory.usedBytes + metrics.memory.availableBytes == metrics.memory.totalBytes)
     }
 

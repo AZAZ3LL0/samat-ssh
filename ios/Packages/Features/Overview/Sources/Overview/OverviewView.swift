@@ -2,7 +2,7 @@ import AgentKit
 import DesignSystem
 import SwiftUI
 
-/// CPU and memory of the server in real time.
+/// Live host metrics for the selected server.
 public struct OverviewView: View {
     @State private var model: OverviewModel
 
@@ -43,6 +43,7 @@ public struct OverviewView: View {
                         values: model.memoryHistory,
                         color: DS.Palette.chartMemory
                     )
+                    HostDetails(metrics: snapshot.metrics)
                 }
                 .padding(DS.Spacing.l)
             }

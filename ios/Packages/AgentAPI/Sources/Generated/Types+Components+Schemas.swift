@@ -497,25 +497,199 @@ extension Components {
             }
             /// - Remark: Generated from `#/components/schemas/HostMetrics/memory`.
             public var memory: Components.Schemas.HostMetrics.MemoryPayload
+            /// A host with swap disabled reports zero for both fields.
+            ///
+            /// - Remark: Generated from `#/components/schemas/HostMetrics/swap`.
+            public struct SwapPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/HostMetrics/swap/totalBytes`.
+                public var totalBytes: Swift.Int64
+                /// - Remark: Generated from `#/components/schemas/HostMetrics/swap/usedBytes`.
+                public var usedBytes: Swift.Int64
+                /// Creates a new `SwapPayload`.
+                ///
+                /// - Parameters:
+                ///   - totalBytes:
+                ///   - usedBytes:
+                public init(
+                    totalBytes: Swift.Int64,
+                    usedBytes: Swift.Int64
+                ) {
+                    self.totalBytes = totalBytes
+                    self.usedBytes = usedBytes
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case totalBytes
+                    case usedBytes
+                }
+            }
+            /// A host with swap disabled reports zero for both fields.
+            ///
+            /// - Remark: Generated from `#/components/schemas/HostMetrics/swap`.
+            public var swap: Components.Schemas.HostMetrics.SwapPayload?
+            /// - Remark: Generated from `#/components/schemas/HostMetrics/load`.
+            public struct LoadPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/HostMetrics/load/m1`.
+                public var m1: Swift.Double
+                /// - Remark: Generated from `#/components/schemas/HostMetrics/load/m5`.
+                public var m5: Swift.Double
+                /// - Remark: Generated from `#/components/schemas/HostMetrics/load/m15`.
+                public var m15: Swift.Double
+                /// Creates a new `LoadPayload`.
+                ///
+                /// - Parameters:
+                ///   - m1:
+                ///   - m5:
+                ///   - m15:
+                public init(
+                    m1: Swift.Double,
+                    m5: Swift.Double,
+                    m15: Swift.Double
+                ) {
+                    self.m1 = m1
+                    self.m5 = m5
+                    self.m15 = m15
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case m1
+                    case m5
+                    case m15
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/HostMetrics/load`.
+            public var load: Components.Schemas.HostMetrics.LoadPayload?
+            /// - Remark: Generated from `#/components/schemas/HostMetrics/DisksPayload`.
+            public struct DisksPayloadPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/HostMetrics/DisksPayload/mountPoint`.
+                public var mountPoint: Swift.String
+                /// - Remark: Generated from `#/components/schemas/HostMetrics/DisksPayload/device`.
+                public var device: Swift.String?
+                /// - Remark: Generated from `#/components/schemas/HostMetrics/DisksPayload/totalBytes`.
+                public var totalBytes: Swift.Int64?
+                /// - Remark: Generated from `#/components/schemas/HostMetrics/DisksPayload/usedBytes`.
+                public var usedBytes: Swift.Int64?
+                /// - Remark: Generated from `#/components/schemas/HostMetrics/DisksPayload/readBps`.
+                public var readBps: Swift.Double?
+                /// - Remark: Generated from `#/components/schemas/HostMetrics/DisksPayload/writeBps`.
+                public var writeBps: Swift.Double?
+                /// Creates a new `DisksPayloadPayload`.
+                ///
+                /// - Parameters:
+                ///   - mountPoint:
+                ///   - device:
+                ///   - totalBytes:
+                ///   - usedBytes:
+                ///   - readBps:
+                ///   - writeBps:
+                public init(
+                    mountPoint: Swift.String,
+                    device: Swift.String? = nil,
+                    totalBytes: Swift.Int64? = nil,
+                    usedBytes: Swift.Int64? = nil,
+                    readBps: Swift.Double? = nil,
+                    writeBps: Swift.Double? = nil
+                ) {
+                    self.mountPoint = mountPoint
+                    self.device = device
+                    self.totalBytes = totalBytes
+                    self.usedBytes = usedBytes
+                    self.readBps = readBps
+                    self.writeBps = writeBps
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case mountPoint
+                    case device
+                    case totalBytes
+                    case usedBytes
+                    case readBps
+                    case writeBps
+                }
+            }
+            /// One entry per mounted local filesystem. Rates refer to its backing block device when identifiable. Mounts sharing a device can report the same rates.
+            ///
+            /// - Remark: Generated from `#/components/schemas/HostMetrics/disks`.
+            public typealias DisksPayload = [Components.Schemas.HostMetrics.DisksPayloadPayload]
+            /// One entry per mounted local filesystem. Rates refer to its backing block device when identifiable. Mounts sharing a device can report the same rates.
+            ///
+            /// - Remark: Generated from `#/components/schemas/HostMetrics/disks`.
+            public var disks: Components.Schemas.HostMetrics.DisksPayload?
+            /// - Remark: Generated from `#/components/schemas/HostMetrics/NetworkPayload`.
+            public struct NetworkPayloadPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/HostMetrics/NetworkPayload/name`.
+                public var name: Swift.String
+                /// - Remark: Generated from `#/components/schemas/HostMetrics/NetworkPayload/rxBps`.
+                public var rxBps: Swift.Double?
+                /// - Remark: Generated from `#/components/schemas/HostMetrics/NetworkPayload/txBps`.
+                public var txBps: Swift.Double?
+                /// Creates a new `NetworkPayloadPayload`.
+                ///
+                /// - Parameters:
+                ///   - name:
+                ///   - rxBps:
+                ///   - txBps:
+                public init(
+                    name: Swift.String,
+                    rxBps: Swift.Double? = nil,
+                    txBps: Swift.Double? = nil
+                ) {
+                    self.name = name
+                    self.rxBps = rxBps
+                    self.txBps = txBps
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case name
+                    case rxBps
+                    case txBps
+                }
+            }
+            /// One entry per interface. Rates are null until two valid counter samples are available.
+            ///
+            /// - Remark: Generated from `#/components/schemas/HostMetrics/network`.
+            public typealias NetworkPayload = [Components.Schemas.HostMetrics.NetworkPayloadPayload]
+            /// One entry per interface. Rates are null until two valid counter samples are available.
+            ///
+            /// - Remark: Generated from `#/components/schemas/HostMetrics/network`.
+            public var network: Components.Schemas.HostMetrics.NetworkPayload?
+            /// - Remark: Generated from `#/components/schemas/HostMetrics/uptimeSeconds`.
+            public var uptimeSeconds: Swift.Int64?
             /// Creates a new `HostMetrics`.
             ///
             /// - Parameters:
             ///   - ts:
             ///   - cpu:
             ///   - memory:
+            ///   - swap: A host with swap disabled reports zero for both fields.
+            ///   - load:
+            ///   - disks: One entry per mounted local filesystem. Rates refer to its backing block device when identifiable. Mounts sharing a device can report the same rates.
+            ///   - network: One entry per interface. Rates are null until two valid counter samples are available.
+            ///   - uptimeSeconds:
             public init(
                 ts: Foundation.Date,
                 cpu: Components.Schemas.HostMetrics.CpuPayload,
-                memory: Components.Schemas.HostMetrics.MemoryPayload
+                memory: Components.Schemas.HostMetrics.MemoryPayload,
+                swap: Components.Schemas.HostMetrics.SwapPayload? = nil,
+                load: Components.Schemas.HostMetrics.LoadPayload? = nil,
+                disks: Components.Schemas.HostMetrics.DisksPayload? = nil,
+                network: Components.Schemas.HostMetrics.NetworkPayload? = nil,
+                uptimeSeconds: Swift.Int64? = nil
             ) {
                 self.ts = ts
                 self.cpu = cpu
                 self.memory = memory
+                self.swap = swap
+                self.load = load
+                self.disks = disks
+                self.network = network
+                self.uptimeSeconds = uptimeSeconds
             }
             public enum CodingKeys: String, CodingKey {
                 case ts
                 case cpu
                 case memory
+                case swap
+                case load
+                case disks
+                case network
+                case uptimeSeconds
             }
         }
     }

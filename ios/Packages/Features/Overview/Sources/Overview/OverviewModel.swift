@@ -4,19 +4,17 @@ import Observation
 
 /// The host values the overview shows, mapped from the generated `HostMetrics`.
 public struct OverviewSnapshot: Sendable, Equatable {
+    let metrics: HostMetrics
+
     /// Agent time of the sample.
-    public let capturedAt: Date
-    public let cpuRatio: Double
-    public let cores: Int
-    public let memoryUsedBytes: Int64
-    public let memoryTotalBytes: Int64
+    public var capturedAt: Date { metrics.ts }
+    public var cpuRatio: Double { metrics.cpu.usageRatio }
+    public var cores: Int { metrics.cpu.cores }
+    public var memoryUsedBytes: Int64 { metrics.memory.usedBytes }
+    public var memoryTotalBytes: Int64 { metrics.memory.totalBytes }
 
     public init(_ metrics: HostMetrics) {
-        capturedAt = metrics.ts
-        cpuRatio = metrics.cpu.usageRatio
-        cores = metrics.cpu.cores
-        memoryUsedBytes = metrics.memory.usedBytes
-        memoryTotalBytes = metrics.memory.totalBytes
+        self.metrics = metrics
     }
 
     /// Share of memory in use; `nil` instead of a division by zero when the total is unknown.

@@ -17,5 +17,10 @@
     "usedBytes": 5819680686,
     "availableBytes": 2770253906,
     "cachedBytes": 1610612736
-  }
+  },
+  "swap": {"totalBytes": 1073741824, "usedBytes": 134217728},
+  "load": {"m1": 0.6, "m5": 0.5, "m15": 0.4},
+  "disks": [{"mountPoint": "/", "device": "/dev/vda1", "totalBytes": 68719476736, "usedBytes": 21474836480, "readBps": 12288, "writeBps": 24576}],
+  "network": [{"name": "eth0", "rxBps": 72000, "txBps": 48000}],
+  "uptimeSeconds": 86403
 }

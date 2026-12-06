@@ -32,8 +32,10 @@ type ProcSampler struct {
 	proc fs.FS
 	now  func() time.Time
 
-	mu   sync.Mutex
-	prev CPUStat
+	mu                  sync.Mutex
+	prev                CPUStat
+	prevTime            time.Time
+	devices, interfaces map[string]counters
 }
 
 // NewProcSampler samples the /proc tree in proc.
@@ -43,6 +45,8 @@ func NewProcSampler(proc fs.FS, now func() time.Time) *ProcSampler {
 
 // Sample implements Sampler.
 func (s *ProcSampler) Sample(_ context.Context) (gen.HostMetrics, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	stat, err := ReadCPUStat(s.proc)
 	if err != nil {
 		return gen.HostMetrics{}, err
@@ -51,13 +55,19 @@ func (s *ProcSampler) Sample(_ context.Context) (gen.HostMetrics, error) {
 	if err != nil {
 		return gen.HostMetrics{}, err
 	}
-	s.mu.Lock()
 	usage := Usage(s.prev, stat)
 	s.prev = stat
-	s.mu.Unlock()
 
 	var m gen.HostMetrics
-	m.Ts = apitime.New(s.now())
+	now := s.now()
+	elapsed := now.Sub(s.prevTime).Seconds()
+	m.Ts = apitime.New(now)
+	m.Swap = memory.Swap
+	m.Load = loadAverage(s.proc)
+	m.UptimeSeconds = uptime(s.proc)
+	m.Network, s.interfaces = network(s.proc, s.interfaces, elapsed)
+	m.Disks, s.devices = disks(s.proc, s.devices, elapsed)
+	s.prevTime = now
 	m.Cpu.Cores = usage.Cores
 	m.Cpu.UsageRatio = usage.UsageRatio()
 	perCore := usage.PerCoreRatio()

@@ -22,6 +22,18 @@ import Testing
         #expect(info.features == [.hostMetrics, .history])
     }
 
+    @Test(arguments: ["", #","swap":null,"load":null,"disks":null,"network":null,"uptimeSeconds":null"#])
+    func decodesLegacyAndUnavailableHostMetrics(extra: String) throws {
+        let json = """
+            {"ts":"2026-11-15T10:00:00Z","cpu":{"usageRatio":0.1,"cores":2},
+             "memory":{"totalBytes":10,"usedBytes":4,"availableBytes":6}\(extra)}
+            """
+        let host = try decoder.decode(Components.Schemas.HostMetrics.self, from: Data(json.utf8))
+        #expect(host.cpu.cores == 2)
+        #expect(host.swap == nil && host.load == nil && host.disks == nil && host.network == nil)
+        #expect(host.uptimeSeconds == nil)
+    }
+
     @Test func decodesErrorWithKnownCode() throws {
         let json = Data(#"{"code":"rate_limited","message":"slow down","requestId":"r-1"}"#.utf8)
         let error = try decoder.decode(Components.Schemas._Error.self, from: json)

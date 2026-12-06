@@ -40,6 +40,13 @@ import XCTest
         let moved = expectation(for: NSPredicate { _, _ in cpu.valueText != first }, evaluatedWith: nil)
         wait(for: [moved], timeout: 10)
         XCTAssertTrue(cpu.value(in: seedCPU), "CPU gauge reads \(cpu.valueText)")
+        let uptime = app.descendants(matching: .any)["overview.uptime"].firstMatch
+        XCTAssertTrue(uptime.exists)
+        XCTAssertTrue(app.descendants(matching: .any)["overview.load"].firstMatch.exists)
+        XCTAssertTrue(app.descendants(matching: .any)["overview.swap"].firstMatch.exists)
+        app.swipeUp()
+        XCTAssertTrue(app.staticTexts["/"].exists)
+        XCTAssertTrue(app.staticTexts["eth0"].exists)
     }
 }
 
