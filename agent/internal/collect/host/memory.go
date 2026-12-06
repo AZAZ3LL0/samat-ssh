@@ -7,6 +7,9 @@ import (
 	"io/fs"
 	"strconv"
 	"strings"
+
+	"github.com/AZAZ3LL0/samat-ssh/agent/internal/api/gen"
+	"github.com/oapi-codegen/nullable"
 )
 
 // Memory is one reading of /proc/meminfo, in bytes.
@@ -18,6 +21,7 @@ type Memory struct {
 	UsedBytes int64
 	// CachedBytes is nil when the kernel does not report Cached.
 	CachedBytes *int64
+	Swap        nullable.Nullable[gen.HostSwap]
 }
 
 // ReadMemory reads meminfo from fsys, which is rooted at /proc.
@@ -39,12 +43,15 @@ func ParseMemory(data []byte) (Memory, error) {
 			continue
 		}
 		switch name {
-		case "MemTotal", "MemAvailable", "Cached":
+		case "MemTotal", "MemAvailable", "Cached", "SwapTotal", "SwapFree":
 		default:
 			continue
 		}
 		value, err := parseKiB(rest)
 		if err != nil {
+			if name == "SwapTotal" || name == "SwapFree" {
+				continue
+			}
 			return Memory{}, fmt.Errorf("parse /proc/meminfo %s: %w", name, err)
 		}
 		fields[name] = value
@@ -66,6 +73,12 @@ func ParseMemory(data []byte) (Memory, error) {
 	memory := Memory{TotalBytes: total, AvailableBytes: available, UsedBytes: total - available}
 	if cached, ok := fields["Cached"]; ok {
 		memory.CachedBytes = &cached
+	}
+	swap, haveTotal := fields["SwapTotal"]
+	free, haveFree := fields["SwapFree"]
+	memory.Swap = nullable.NewNullNullable[gen.HostSwap]()
+	if haveTotal && haveFree && free <= swap {
+		memory.Swap = nullable.NewNullableWithValue(gen.HostSwap{TotalBytes: swap, UsedBytes: swap - free})
 	}
 	return memory, nil
 }

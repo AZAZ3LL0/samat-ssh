@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"strings"
 	"sync"
 	"testing"
 	"testing/fstest"
@@ -58,6 +59,54 @@ func TestProcSamplerMeasuresBetweenCalls(t *testing.T) {
 	}
 	if m.Cpu.UsageRatio != 1 {
 		t.Errorf("usage = %v, want 1 for a fully busy interval", m.Cpu.UsageRatio)
+	}
+}
+
+func TestHostMetricsIncludeLoadSwapUptimeAndIORates(t *testing.T) {
+	mount := t.TempDir()
+	proc := fstest.MapFS{
+		"stat":           {Data: []byte(procStat)},
+		"meminfo":        {Data: []byte(procMeminfo + "SwapTotal: 1024 kB\nSwapFree: 256 kB\n")},
+		"loadavg":        {Data: []byte("0.5 2 3.25 1/100 200")},
+		"uptime":         {Data: []byte("123.75 80.25")},
+		"self/mountinfo": {Data: []byte("21 1 8:0 / " + strings.ReplaceAll(mount, " ", `\040`) + " rw - ext4 /dev/sda rw\n")},
+		"diskstats":      {Data: []byte("8 0 sda 0 0 10 0 0 0 20 0 0 0 0\n")},
+		"net/dev":        {Data: []byte(" eth0: 100 0 0 0 0 0 0 0 200 0 0 0 0 0 0 0\n")},
+	}
+	now := time.Now()
+	sampler := host.NewProcSampler(proc, func() time.Time { return now })
+	sample := func() gen.HostMetrics {
+		m, err := sampler.Sample(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return m
+	}
+	first := sample()
+	if first.UptimeSeconds.MustGet() != 123 || first.Load.MustGet().M15 != 3.25 || first.Swap.MustGet().UsedBytes != 768*1024 {
+		t.Fatalf("unexpected host snapshot: %+v", first)
+	}
+	disk := first.Disks.MustGet()[0]
+	if disk.MountPoint != mount || disk.TotalBytes.MustGet() <= 0 || !disk.ReadBps.IsNull() || !first.Network.MustGet()[0].RxBps.IsNull() {
+		t.Fatalf("invalid first disk or network observation: %+v", first)
+	}
+	now = now.Add(2 * time.Second)
+	proc["diskstats"].Data = []byte("8 0 sda 0 0 14 0 0 0 22 0 0 0 0\n")
+	proc["net/dev"].Data = []byte(" eth0: 300 0 0 0 0 0 0 0 100 0 0 0 0 0 0 0\n")
+	second := sample()
+	disk = second.Disks.MustGet()[0]
+	net := second.Network.MustGet()[0]
+	if disk.ReadBps.MustGet() != 1024 || disk.WriteBps.MustGet() != 512 || net.RxBps.MustGet() != 100 || !net.TxBps.IsNull() {
+		t.Fatalf("unexpected interval rates: disk %+v, network %+v", disk, net)
+	}
+	delete(proc, "net/dev")
+	delete(proc, "self/mountinfo")
+	proc["uptime"].Data = []byte("NaN")
+	proc["loadavg"].Data = []byte("0.5 bad 1.0")
+	proc["meminfo"].Data = []byte(procMeminfo + "SwapTotal: 0 kB\nSwapFree: 0 kB\n")
+	partial := sample()
+	if !partial.UptimeSeconds.IsNull() || !partial.Network.IsNull() || !partial.Disks.IsNull() || !partial.Load.IsNull() || partial.Swap.MustGet().TotalBytes != 0 {
+		t.Fatalf("unavailable sources or disabled swap: %+v", partial)
 	}
 }
 

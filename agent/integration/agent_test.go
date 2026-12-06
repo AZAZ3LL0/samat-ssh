@@ -370,6 +370,7 @@ func TestHostMetricsSnapshotAndStream(t *testing.T) {
 	}
 	var snapshot gen.HostMetrics
 	decodeBody(t, response, http.StatusOK, &snapshot)
+	requireExtendedMetrics(t, snapshot)
 	if snapshot.Cpu.Cores == 0 || snapshot.Memory.TotalBytes == 0 {
 		t.Errorf("snapshot = %+v, want the fixture data", snapshot)
 	}
@@ -405,10 +406,18 @@ func TestHostMetricsSnapshotAndStream(t *testing.T) {
 		if err := json.Unmarshal(msg.Payload, &m); err != nil {
 			t.Fatalf("event payload %s: %v", msg.Payload, err)
 		}
+		requireExtendedMetrics(t, m)
 		stamps = append(stamps, m.Ts.Time)
 	}
 	// The collector ticks every second.
 	if gap := stamps[2].Sub(stamps[0]); gap < 1500*time.Millisecond || gap > 3*time.Second {
 		t.Errorf("three events span %s, want about 2 seconds", gap)
+	}
+}
+
+func requireExtendedMetrics(t *testing.T, m gen.HostMetrics) {
+	t.Helper()
+	if !m.Swap.IsSpecified() || !m.Load.IsSpecified() || !m.Disks.IsSpecified() || !m.Network.IsSpecified() || !m.UptimeSeconds.IsSpecified() {
+		t.Errorf("v4 host snapshot is missing fields: %+v", m)
 	}
 }
